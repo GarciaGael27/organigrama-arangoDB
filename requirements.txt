@@ -1,0 +1,2 @@
+Flask==3.0.0
+python-arango==7.8.1

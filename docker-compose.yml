@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # Servicio de ArangoDB
+  arangodb:
+    image: arangodb:latest
+    container_name: arangodb-container
+    environment:
+      - ARANGO_ROOT_PASSWORD=root
+    ports:
+      - "8529:8529"
+    volumes:
+      - arango_data:/var/lib/arangodb3
+      - arango_apps:/var/lib/arangodb3-apps
+    networks:
+      - app-network
+
+  # Servicio de la aplicación Flask
+  web:
+    build: .
+    container_name: flask-app
+    environment:
+      - FLASK_APP=app.py
+      - FLASK_ENV=development
+    ports:
+      - "5000:5000"
+    volumes:
+      - .:/app
+    depends_on:
+      - arangodb
+    networks:
+      - app-network
+
+# Volúmenes persistentes para ArangoDB
+volumes:
+  arango_data:
+  arango_apps:
+
+# Red para comunicación entre contenedores
+networks:
+  app-network:
+    driver: bridge
